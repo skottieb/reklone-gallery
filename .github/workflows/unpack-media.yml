@@ -1,0 +1,49 @@
+name: Unpack gallery media
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Decode packs if present
+        id: decode
+        run: |
+          if [ -f staging/manifest.json ]; then
+            python3 staging/decode.py
+            echo "needed=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "needed=0" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Commit binaries and drop staging
+        if: steps.decode.outputs.needed == '1'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf staging
+          git add -A
+          git status
+          git commit -m "Add gallery media (mp3, mp4, jpg, fonts) and remove staging packs"
+          git push
+      - name: Enable GitHub Pages from main
+        if: steps.decode.outputs.needed == '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Ignore already-exists (409)
+          gh api -X POST repos/${{ github.repository }}/pages \
+            -f build_type=legacy \
+            -F 'source[branch]=main' \
+            -F 'source[path]=/' || true
+          gh api -X PUT repos/${{ github.repository }}/pages \
+            -f build_type=legacy \
+            -F 'source[branch]=main' \
+            -F 'source[path]=/' || true
