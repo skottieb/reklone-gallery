@@ -10,10 +10,31 @@
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 
+  // On GitHub Pages, relative media/ paths have the right MIME types.
+  // raw.githack redirects large media to raw.githubusercontent.com, which
+  // serves mp4 as application/octet-stream — Safari may not play that.
+  // Off github.io, stream media from jsDelivr (video/mp4, audio/mpeg, Range).
+  var MEDIA_BASE = "";
+  if (typeof location !== "undefined" && !/(^|\.)github\.io$/i.test(location.hostname)) {
+    MEDIA_BASE = "https://cdn.jsdelivr.net/gh/skottieb/reklone-gallery@main/";
+  }
+  function resolveMedia(url) {
+    if (!url) return url;
+    if (/^https?:\/\//i.test(url)) return url;
+    return MEDIA_BASE + url;
+  }
   function mediaUrl(store, id) {
     var url = MEDIA[store] && MEDIA[store][id];
     if (!url) throw new Error("missing media " + store + ":" + id);
-    return url;
+    return resolveMedia(url);
+  }
+  if (MEDIA_BASE) {
+    $all("img[src^='media/'], video[poster^='media/']").forEach(function (el) {
+      var s = el.getAttribute("src");
+      if (s && s.indexOf("media/") === 0) el.setAttribute("src", resolveMedia(s));
+      var po = el.getAttribute("poster");
+      if (po && po.indexOf("media/") === 0) el.setAttribute("poster", resolveMedia(po));
+    });
   }
 
   function ensureAudio(id) {

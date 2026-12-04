@@ -1,5 +1,8 @@
-# ReKlone 1.0.2 gallery
+# ReKlone 1.0.2 listening gallery
 
-A public static page for listening to and looking at the ReKlone 1.0.2 builds.
+Static page and media only (no product source).
 
-This repository holds the page, skins, audio and video only. It is not the product source.
+Public URL: https://raw.githack.com/skottieb/reklone-gallery/main/index.html
+
+Official GitHub Pages URL (after enabling Pages on branch `main`, folder `/`):
+https://skottieb.github.io/reklone-gallery/
